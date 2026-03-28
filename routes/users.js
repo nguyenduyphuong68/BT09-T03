@@ -8,12 +8,12 @@ let { checkLogin,checkRole } = require('../utils/authHandler')
 let userController = require("../controllers/users");
 
 
-router.get("/", checkLogin,checkRole("ADMIN") , async function (req, res, next) {
+router.get("/", async function (req, res, next) {
   let result = await userController.getAllUser();
   res.send(result)
 });
 
-router.get("/:id", checkLogin,checkRole("ADMIN","MODERATOR"), async function (req, res, next) {
+router.get("/:id", async function (req, res, next) {
   try {
     let result = await userController.FindByID(req.params.id)
     if (result) {
@@ -27,7 +27,7 @@ router.get("/:id", checkLogin,checkRole("ADMIN","MODERATOR"), async function (re
   }
 });
 
-router.post("/", userPostValidation, validateResult,
+router.post("/", checkLogin, checkRole("admin"), userPostValidation, validateResult,
   async function (req, res, next) {
     try {
       let newItem = await userController.CreateAnUser(
@@ -46,7 +46,7 @@ router.post("/", userPostValidation, validateResult,
     }
   });
 
-router.put("/:id", async function (req, res, next) {
+router.put("/:id", checkLogin, checkRole("admin"), async function (req, res, next) {
   try {
     let id = req.params.id;
     let updatedItem = await userModel.findOne({ _id: id, isDeleted: false })
@@ -63,7 +63,7 @@ router.put("/:id", async function (req, res, next) {
     res.status(400).send({ message: err.message });
   }
 });
-router.delete("/:id", async function (req, res, next) {
+router.delete("/:id", checkLogin, checkRole("admin"), async function (req, res, next) {
   try {
     let id = req.params.id;
     let updatedItem = await userModel.findByIdAndUpdate(

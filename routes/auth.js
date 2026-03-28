@@ -57,11 +57,15 @@ router.post('/logout', checkLogin, function (req, res, next) {
 router.post('/changepassword', checkLogin, async function (req, res, next) {
   let { oldPassword, newPassword } = req.body;
   let user = await userController.FindByID(req.userId);
-  if (bcrypt.compareSync(oldPassword, user.password)) {
-    user.password = newPassword;
+  if (!user) {
+    return res.status(404).send({ message: "Người dùng không tồn tại" });
   }
+  if (!bcrypt.compareSync(oldPassword, user.password)) {
+    return res.status(400).send({ message: "Mật khẩu cũ không chính xác" });
+  }
+  user.password = newPassword;
   await user.save();
-  res.send("da cap nhat password")
+  res.send({ message: "Đã cập nhật password thành công" });
 })
 router.post('/forgotpassword', async function (req, res, next) {
   let email = req.body.email;
